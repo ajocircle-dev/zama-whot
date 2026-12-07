@@ -18,6 +18,7 @@ export default tseslint.config(
       "dist/**",
       "node_modules/**",
       "types/**",
+      "web/**",
       "*.env",
       "*.log",
       "coverage.json",

@@ -4,7 +4,8 @@ Whot, the Nigerian card game, on the Zama Protocol (FHEVM). Hands stay encrypted
 with encrypted on-chain randomness, and every play is checked against the top card without revealing the hand. Built for
 the Zama Developer Program Mainnet Season 5 (Confidential Gaming). Testnet only (Sepolia).
 
-Status: phase 1, contract and tests. The frontend is planned in [docs/FRONTEND.md](docs/FRONTEND.md).
+Status: contract, tests, live Sepolia deployment and a static web app. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for
+the address and measured Sepolia numbers, and [web/README.md](web/README.md) for the frontend.
 
 ## Why it needs FHE
 
@@ -66,6 +67,8 @@ Set `SEPOLIA_RPC_URL` to use your own RPC (defaults to a public endpoint).
 - `test/`: unit tests and a full bot vs bot match with the real FHE shuffle
 - `bot/strategy.ts`: naive bot strategy
 - `tasks/WhotGame.ts`: Hardhat tasks for Sepolia play
+- `web/`: static Next.js frontend (relayer SDK, SVG cards)
+- `docs/`: design, deployment numbers, frontend notes, screenshots
 
 Started from Zama's [fhevm-hardhat-template](https://github.com/zama-ai/fhevm-hardhat-template). License:
 BSD-3-Clause-Clear (template), see LICENSE.

@@ -1,0 +1,36 @@
+{
+  "name": "zama-whot-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Static Next.js frontend for Confidential Whot (Zama FHEVM)",
+  "scripts": {
+    "predev": "node scripts/copy-sdk.mjs",
+    "dev": "next dev",
+    "prebuild": "node scripts/copy-sdk.mjs",
+    "build": "next build",
+    "lint": "eslint src scripts",
+    "typecheck": "tsc --noEmit",
+    "test:client": "tsx scripts/client-test.ts",
+    "test:e2e": "node scripts/e2e.mjs",
+    "pages:deploy": "wrangler pages deploy out --project-name zama-whot --branch main",
+    "dev-relayer": "tsx scripts/dev-relayer.ts"
+  },
+  "dependencies": {
+    "@zama-fhe/relayer-sdk": "^0.4.1",
+    "ethers": "^6.16.0",
+    "next": "^16.5.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.30",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "eslint": "^9.39.2",
+    "eslint-config-next": "^16.5.0",
+    "puppeteer-core": "^24.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.3",
+    "@fhevm/mock-utils": "^0.4.2"
+  }
+}

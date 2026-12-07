@@ -1,3 +1,6 @@
+> Status: built. This was the plan; the implementation is in `web/` (see web/README.md). Differences: it uses the
+> relayer SDK directly with ethers instead of wagmi, and a local mode backed by a dev relayer.
+
 # Frontend plan (phase 2)
 
 Stack: Next.js (static export) with `@zama-fhe/relayer-sdk` (web build), ethers v6, a wallet connector (injected wallets

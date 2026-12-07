@@ -23,3 +23,8 @@ coverage.json
 package-lock.json
 pnpm-lock.yaml
 yarn.lock
+
+web/node_modules
+web/.next
+web/out
+web/public/relayer
