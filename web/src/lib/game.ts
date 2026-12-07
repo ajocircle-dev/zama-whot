@@ -157,12 +157,23 @@ export function setupProgress(game: GameView | null): { done: number; total: num
 
 export async function createGame(signer: Signer, opponent: string): Promise<number> {
   const tx = await writeContract(signer).createGame(opponent);
-  await tx.wait();
+  const receipt = await tx.wait();
+  // Read the id from the event, because a lagging public RPC can return a stale gameCount.
+  const iface = readContract().interface;
+  for (const log of receipt?.logs ?? []) {
+    try {
+      const parsed = iface.parseLog(log);
+      if (parsed?.name === "GameCreated") return Number(parsed.args.gameId);
+    } catch {
+      // not our event
+    }
+  }
   return gameCount();
 }
 
-/** Runs the next setup transaction for the current state. Returns false when nothing is left. */
-export async function setupStep(id: number, signer: Signer): Promise<boolean> {
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function setupOnce(id: number, signer: Signer): Promise<boolean> {
   const game = await readGame(id);
   if (!game) return false;
   const c = writeContract(signer);
@@ -181,6 +192,26 @@ export async function setupStep(id: number, signer: Signer): Promise<boolean> {
     return true;
   }
   return false;
+}
+
+/**
+ * Runs the next setup transaction for the current state. Returns false when nothing is left.
+ * Public RPC nodes lag a little behind the chain, so a read right after a transaction can be stale
+ * and the next call can revert in gas estimation. Wait a moment and retry a few times.
+ */
+export async function setupStep(id: number, signer: Signer): Promise<boolean> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      const done = await setupOnce(id, signer);
+      await sleep(3000);
+      return done;
+    } catch (e) {
+      lastError = e;
+      await sleep(4000);
+    }
+  }
+  throw lastError;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -289,7 +320,7 @@ function bestShape(hand: number[]): number {
  * decrypts its own hand through the ACL and calls the same functions a human would.
  * Returns true if it acted.
  */
-export async function botStep(id: number, botSigner: Signer, botAddress: string): Promise<boolean> {
+async function botStepOnce(id: number, botSigner: Signer, botAddress: string): Promise<boolean> {
   const game = await readGame(id);
   if (!game) return false;
   const seat = seatOf(game, botAddress);
@@ -309,4 +340,20 @@ export async function botStep(id: number, botSigner: Signer, botAddress: string)
     await playSlot(id, botSigner, botAddress, move.slot, move.declaredShape);
   }
   return true;
+}
+
+/** One bot action. Retries after a pause, because a lagging public RPC can make a fresh read stale. */
+export async function botStep(id: number, botSigner: Signer, botAddress: string): Promise<boolean> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      const done = await botStepOnce(id, botSigner, botAddress);
+      await sleep(3000);
+      return done;
+    } catch (e) {
+      lastError = e;
+      await sleep(5000);
+    }
+  }
+  throw lastError;
 }

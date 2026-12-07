@@ -33,6 +33,20 @@ Live gas is several times the mock environment numbers in DESIGN.md. Sepolia gas
 while fixing the tooling: about 0.0016 ETH from the deployer wallet and about 0.0054 ETH from the bot wallet (which
 played about half of the moves).
 
+## Browser run on Sepolia (headless Chrome, real relayer SDK)
+
+`E2E_SEPOLIA=1 node web/scripts/e2e.mjs` drives the built site with a wallet bridge that signs with the deployer key in
+node. What was seen live (games 6 and 7):
+
+- Solo game created from the lobby, the burner bot wallet funded, then three shuffles, deal and the start card public
+  reveal done by the page itself in about 85 s end to end.
+- Unlocking the hand (one typed data signature, user decryption through the relayer) worked, and cards were played,
+  including a General Market, with the bot answering from its burner wallet.
+- A browser round has not yet been finished to the result screen on Sepolia. The runs ended on public RPC lag reverts
+  (since hardened with retries and settle pauses) and then the deployer ran out of test ETH, because every run funds a
+  new burner bot wallet (0.006 ETH each, and the burner key is lost when the e2e browser profile is thrown away). Game 1
+  was finished to a result with the CLI tasks, and the local node run finishes the whole UI flow.
+
 Sepolia quirks found while testing:
 
 - Public RPC nodes can lag a block or two, so a read right after a transaction can show old state. The tasks and the

@@ -150,9 +150,12 @@ export default function Table({ id }: { id: number }) {
         if (e instanceof NeedShape) setPicker({ slot: -1 });
         else setError(errText(e));
       } finally {
+        // Let the public RPC catch up before the next action, then reload the hand.
+        await new Promise((r) => setTimeout(r, 4000));
         working.current = false;
         setBusy(null);
         sig.current = "";
+        handLoaded.current = false;
         void refresh();
       }
     },

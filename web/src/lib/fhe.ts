@@ -100,7 +100,11 @@ async function createSepoliaInstance(): Promise<FheInstance> {
   // The SDK browser bundle and its wasm files are copied to /relayer by scripts/copy-sdk.mjs.
   const url = new URL("relayer/relayer-sdk-js.js", document.baseURI).href;
   const sdk = await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ url);
-  await sdk.initSDK();
+  // The wasm files sit next to the bundle. Without explicit URLs the SDK looks at the site root.
+  await sdk.initSDK({
+    tfheParams: new URL("relayer/tfhe_bg.wasm", document.baseURI).href,
+    kmsParams: new URL("relayer/kms_lib_bg.wasm", document.baseURI).href,
+  });
   const instance = await sdk.createInstance({ ...sdk.SepoliaConfig, network: config.rpcUrl });
   return instance as FheInstance;
 }

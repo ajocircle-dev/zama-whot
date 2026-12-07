@@ -33,3 +33,4 @@ web/node_modules
 web/public/relayer
 web/.env.local
 web/e2e-shots
+web/tsconfig.tsbuildinfo

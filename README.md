@@ -4,6 +4,8 @@ Whot, the Nigerian card game, on the Zama Protocol (FHEVM). Hands stay encrypted
 with encrypted on-chain randomness, and every play is checked against the top card without revealing the hand. Built for
 the Zama Developer Program Mainnet Season 5 (Confidential Gaming). Testnet only (Sepolia).
 
+Live demo (Sepolia testnet): https://zama-whot.pages.dev
+
 Status: contract, tests, live Sepolia deployment and a static web app. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for
 the address and measured Sepolia numbers, and [web/README.md](web/README.md) for the frontend.
 
